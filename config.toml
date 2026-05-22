@@ -1,0 +1,39 @@
+# IPX800 V4 Configuration
+[ipx800]
+# Name
+name = "IPX800V4 Kitchen"
+# IP address or hostname of the IPX800 V4
+host = "192.168.x.x"
+# Port (default 80)
+port = 80
+# API key (leave empty if not configured on IPX800)
+api_key = "xxxxxxxxxx"
+# Number of relays to monitor (1-56)
+relay_count = 8
+# Polling interval in seconds
+poll_interval = 5
+
+# MQTT Configuration
+[mqtt]
+# MQTT broker host
+host = "192.168.x.x"
+# MQTT broker port
+port = 1883
+# MQTT client ID
+client_id = ""
+# MQTT username (optional)
+username = ""
+# MQTT password (optional)
+password = ""
+# Base topic for Home Assistant
+base_topic = "ipx800"
+# Home Assistant discovery prefix
+discovery_prefix = "homeassistant"
+
+# Relay names (optional, will use "Relay X" if not specified)
+[relays]
+# Format: relay_number = "Name"
+
+# Light names (optional, will use "Light X" if not specified)
+[lights]
+# Format: light_number = "Name"
