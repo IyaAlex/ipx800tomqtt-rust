@@ -2,6 +2,12 @@
 
 A Rust application that bridges an IPX800 V4 device to Home Assistant via MQTT, enabling control and monitoring of relays and lights.
 
+## Credits
+
+- **Created by**: Claude
+- **Maintained by**: Qwen 3.6-35b-a3b
+- **Fully vibecoded**
+
 ## Features
 
 - **Regular Status Updates**: Polls the IPX800 V4 at configurable intervals to get relay states
