@@ -91,21 +91,42 @@ impl MqttHandler {
                                     if let Err(e) = ipx800.set_relay(relay_num).await {
                                         error!("Failed to set relay {}: {}", relay_num, e);
                                     } else {
+                                        // Check actual relay state from device
+                                        let actual_state = match ipx800
+                                            .get_relay_state(relay_num)
+                                            .await
+                                        {
+                                            Ok(s) => s,
+                                            Err(e) => {
+                                                error!(
+                                                    "Failed to read relay {} state after ON: {}",
+                                                    relay_num, e
+                                                );
+                                                continue;
+                                            }
+                                        };
+
                                         // Update local state and publish
                                         let mut states = relay_states.write().await;
                                         if let Some(state) =
                                             states.get_mut((relay_num - 1) as usize)
                                         {
-                                            *state = true;
+                                            *state = actual_state;
                                         }
                                         drop(states);
 
+                                        let state_payload = if actual_state { "ON" } else { "OFF" };
                                         let state_topic = format!(
                                             "{}/relay/{}/state",
                                             base_topic_clone, relay_num
                                         );
                                         if let Err(e) = client_clone
-                                            .publish(&state_topic, QoS::AtLeastOnce, true, "ON")
+                                            .publish(
+                                                &state_topic,
+                                                QoS::AtLeastOnce,
+                                                true,
+                                                state_payload,
+                                            )
                                             .await
                                         {
                                             error!("Failed to publish state: {}", e);
@@ -117,21 +138,42 @@ impl MqttHandler {
                                     if let Err(e) = ipx800.clear_relay(relay_num).await {
                                         error!("Failed to clear relay {}: {}", relay_num, e);
                                     } else {
+                                        // Check actual relay state from device
+                                        let actual_state = match ipx800
+                                            .get_relay_state(relay_num)
+                                            .await
+                                        {
+                                            Ok(s) => s,
+                                            Err(e) => {
+                                                error!(
+                                                    "Failed to read relay {} state after OFF: {}",
+                                                    relay_num, e
+                                                );
+                                                continue;
+                                            }
+                                        };
+
                                         // Update local state and publish
                                         let mut states = relay_states.write().await;
                                         if let Some(state) =
                                             states.get_mut((relay_num - 1) as usize)
                                         {
-                                            *state = false;
+                                            *state = actual_state;
                                         }
                                         drop(states);
 
+                                        let state_payload = if actual_state { "ON" } else { "OFF" };
                                         let state_topic = format!(
                                             "{}/relay/{}/state",
                                             base_topic_clone, relay_num
                                         );
                                         if let Err(e) = client_clone
-                                            .publish(&state_topic, QoS::AtLeastOnce, true, "OFF")
+                                            .publish(
+                                                &state_topic,
+                                                QoS::AtLeastOnce,
+                                                true,
+                                                state_payload,
+                                            )
                                             .await
                                         {
                                             error!("Failed to publish state: {}", e);
@@ -186,11 +228,15 @@ impl MqttHandler {
     /// Publish Home Assistant auto-discovery configuration for all relays
     pub async fn publish_discovery(&self, config: &AppConfig) -> Result<(), Ipx800Error> {
         for i in 1..=self.relay_count {
-            let relay_name = config.get_relay_name(i) ;
+            let relay_name = config.get_relay_name(i);
             let is_relay = !relay_name.is_empty();
-            let light_name = if !is_relay { config.get_light_name(i) } else { "".to_string() };
+            let light_name = if !is_relay {
+                config.get_light_name(i)
+            } else {
+                "".to_string()
+            };
 
-            // If is a relay 
+            // If is a relay
             let unique_id = if is_relay {
                 format!("ipx800_v4_relay_{}_{}", self.base_topic, i)
             } else {
@@ -198,7 +244,11 @@ impl MqttHandler {
             };
 
             let discovery_config = HaDiscoveryConfig {
-                name: if is_relay { relay_name.to_string() } else { light_name.to_string() } ,
+                name: if is_relay {
+                    relay_name.to_string()
+                } else {
+                    light_name.to_string()
+                },
                 unique_id: unique_id.clone(),
                 state_topic: format!("{}/relay/{}/state", self.base_topic, i),
                 command_topic: format!("{}/relay/{}/set", self.base_topic, i),
@@ -219,7 +269,9 @@ impl MqttHandler {
 
             let discovery_topic = format!(
                 "{}/{}/{}/config",
-                config.mqtt.discovery_prefix,  if is_relay { "switch" } else { "light" }, unique_id
+                config.mqtt.discovery_prefix,
+                if is_relay { "switch" } else { "light" },
+                unique_id
             );
 
             let payload = serde_json::to_string(&discovery_config)
@@ -228,7 +280,8 @@ impl MqttHandler {
             debug!(
                 "Publishing discovery for {} {}: {}",
                 if is_relay { "switch" } else { "light" },
-                i, discovery_topic
+                i,
+                discovery_topic
             );
 
             self.client

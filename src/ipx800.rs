@@ -263,4 +263,17 @@ impl Ipx800Client {
 
         Ok(())
     }
+
+    /// Get the current state of a single relay
+    pub async fn get_relay_state(&self, relay_num: u8) -> Result<bool, Ipx800Error> {
+        let url = self.build_url("Get=R");
+        debug!("Fetching relay state for relay {} from: {}", relay_num, url);
+
+        let response = self.client.get(&url).send().await?;
+        let relay_response: RelayResponse = response.json().await?;
+
+        let state = relay_response.get_relay(relay_num).unwrap_or(false);
+
+        Ok(state)
+    }
 }
