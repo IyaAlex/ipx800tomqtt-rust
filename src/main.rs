@@ -3,6 +3,9 @@ mod error;
 mod ipx800;
 mod mqtt;
 
+#[cfg(test)]
+mod tests;
+
 use std::sync::Arc;
 use tokio::sync::RwLock;
 use tracing::{error, info};

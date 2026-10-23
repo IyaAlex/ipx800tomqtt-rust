@@ -92,19 +92,17 @@ impl MqttHandler {
                                         error!("Failed to set relay {}: {}", relay_num, e);
                                     } else {
                                         // Check actual relay state from device
-                                        let actual_state = match ipx800
-                                            .get_relay_state(relay_num)
-                                            .await
-                                        {
-                                            Ok(s) => s,
-                                            Err(e) => {
-                                                error!(
+                                        let actual_state =
+                                            match ipx800.get_relay_state(relay_num).await {
+                                                Ok(s) => s,
+                                                Err(e) => {
+                                                    error!(
                                                     "Failed to read relay {} state after ON: {}",
                                                     relay_num, e
                                                 );
-                                                continue;
-                                            }
-                                        };
+                                                    continue;
+                                                }
+                                            };
 
                                         // Update local state and publish
                                         let mut states = relay_states.write().await;
@@ -139,19 +137,17 @@ impl MqttHandler {
                                         error!("Failed to clear relay {}: {}", relay_num, e);
                                     } else {
                                         // Check actual relay state from device
-                                        let actual_state = match ipx800
-                                            .get_relay_state(relay_num)
-                                            .await
-                                        {
-                                            Ok(s) => s,
-                                            Err(e) => {
-                                                error!(
+                                        let actual_state =
+                                            match ipx800.get_relay_state(relay_num).await {
+                                                Ok(s) => s,
+                                                Err(e) => {
+                                                    error!(
                                                     "Failed to read relay {} state after OFF: {}",
                                                     relay_num, e
                                                 );
-                                                continue;
-                                            }
-                                        };
+                                                    continue;
+                                                }
+                                            };
 
                                         // Update local state and publish
                                         let mut states = relay_states.write().await;
@@ -312,7 +308,7 @@ impl MqttHandler {
 
 /// Parse command topic to extract relay number
 /// Expected format: {base_topic}/relay/{num}/set
-fn parse_command_topic(topic: &str, base_topic: &str) -> Option<u8> {
+pub(crate) fn parse_command_topic(topic: &str, base_topic: &str) -> Option<u8> {
     let prefix = format!("{}/relay/", base_topic);
     let suffix = "/set";
 

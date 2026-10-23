@@ -188,6 +188,7 @@ impl RelayResponse {
 }
 
 /// Response from IPX800 V4 API for set/clear commands
+#[allow(dead_code)]
 #[derive(Debug, Deserialize)]
 pub struct CommandResponse {
     #[serde(rename = "status")]
